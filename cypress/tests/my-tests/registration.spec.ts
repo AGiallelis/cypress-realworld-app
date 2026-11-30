@@ -18,8 +18,10 @@ describe('Registration', () => {
     })
 
     it('REG-001: Register with valid user information', () => {
+        
         const username = `testuser_${Date.now()}`
         const password = 'test_!"£$'
+        
         cy.get('#firstName').type('test_first_name')
         cy.get('#lastName').type('test_last_name')
         cy.get('#username').type(username)
@@ -34,7 +36,9 @@ describe('Registration', () => {
     })
 
     it('REG-002: Register with empty first name', () => {
+        
         const password = 'test_!"£$'
+        
         cy.get('#firstName').focus().blur()
         cy.get('#firstName-helper-text').should('be.visible').and('contain','First Name is required')
         cy.get('#lastName').type('lastName')
@@ -45,7 +49,9 @@ describe('Registration', () => {
     })
 
     it('REG-003: Register with empty last name', () => {
+        
         const password = 'test_!"£$'
+        
         cy.get('#firstName').type('first_name')
         cy.get('#lastName').focus().blur()
         cy.get('#lastName-helper-text').should('be.visible').and('contain','Last Name is required')
@@ -72,8 +78,10 @@ describe('Registration', () => {
     })
 
     it('REG-006: Register with mismatched passwords', () => {
+        
         const password = 'test_!"£$'
         const differentPassword = 'test_$%^&'
+        
         cy.get('#firstName').type('test_first_name')
         cy.get('#lastName').type('test_last_name')
         cy.get('#username').type('user_test')
@@ -83,5 +91,36 @@ describe('Registration', () => {
         cy.get('[data-test="signup-submit"]').should('be.disabled')
     })
 
+    it('REG-007: Register with weak password (3 characters) is blocked', () => {
+        
+        const username = 'user_test'
+        const inValidPassword = 'tes'
 
+        cy.get('#firstName').type('test_first_name')
+        cy.get('#lastName').type('test_last_name')
+        cy.get('#username').type(username)
+        cy.get('#password').type(inValidPassword)
+        cy.get('#password-helper-text').should('be.visible').and('contain','Password must contain at least 4 characters') 
+        cy.get('#confirmPassword').type(inValidPassword)
+        cy.get('[data-test="signup-submit"]').should('be.disabled')
+    })
+
+    it('REG-EXTRA-002: Password with exactly 4 characters is accepted', () => {
+        
+        const username = `user${Date.now()}`
+        const fourCharPassword = 'test'
+
+        cy.get('#firstName').type('test_first_name')
+        cy.get('#lastName').type('test_last_name')
+        cy.get('#username').type(username)
+        cy.get('#password').type(fourCharPassword)
+        cy.get('#confirmPassword').type(fourCharPassword)
+        cy.get('[data-test="signup-submit"]').should('be.enabled').click()
+
+        cy.url().should('include', '/signin')
+        cy.login(username,fourCharPassword)
+        cy.get('[data-test="user-onboarding-dialog-content"]').should('be.visible')
+        cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible').and('contain','Get Started with Real World App')   
+        cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',username)
+    })
 })

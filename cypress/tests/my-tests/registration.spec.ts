@@ -32,5 +32,56 @@ describe('Registration', () => {
         cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible').and('contain','Get Started with Real World App')   
         cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',username)
     })
-    
+
+    it('REG-002: Register with empty first name', () => {
+        const password = 'test_!"£$'
+        cy.get('#firstName').focus().blur()
+        cy.get('#firstName-helper-text').should('be.visible').and('contain','First Name is required')
+        cy.get('#lastName').type('lastName')
+        cy.get('#username').type('username')
+        cy.get('#password').type(password)
+        cy.get('#confirmPassword').type(password)
+        cy.get('[data-test="signup-submit"]').should('be.disabled')
+    })
+
+    it('REG-003: Register with empty last name', () => {
+        const password = 'test_!"£$'
+        cy.get('#firstName').type('first_name')
+        cy.get('#lastName').focus().blur()
+        cy.get('#lastName-helper-text').should('be.visible').and('contain','Last Name is required')
+        cy.get('#username').type('username')
+        cy.get('#password').type(password)
+        cy.get('#confirmPassword').type(password)
+        cy.get('[data-test="signup-submit"]').should('be.disabled')
+    })
+
+    // REG-004: N/A – the sign-up form has no email field (see workbook / README)
+
+    // BUG-002: sign-up accepts an existing username without error
+    it.skip('REG-005: Register with existing username', () => {
+        const username = `testuser_${Date.now()}`
+
+        // 1η εγγραφή: πρέπει να πετύχει (όπως στο REG-001)
+        // ...
+
+        // 2η εγγραφή με το ΙΔΙΟ username
+        // cy.visit(...) ξανά στη σελίδα εγγραφής
+        // ...
+
+        // Τι περιμένουμε;
+    })
+
+    it('REG-006: Register with mismatched passwords', () => {
+        const password = 'test_!"£$'
+        const differentPassword = 'test_$%^&'
+        cy.get('#firstName').type('test_first_name')
+        cy.get('#lastName').type('test_last_name')
+        cy.get('#username').type('user_test')
+        cy.get('#password').type(password)
+        cy.get('#confirmPassword').type(differentPassword)
+        cy.get('#confirmPassword-helper-text').should('be.visible').and('contain','Password does not match') 
+        cy.get('[data-test="signup-submit"]').should('be.disabled')
+    })
+
+
 })

@@ -1,6 +1,6 @@
 # Cypress E2E Automation – Real World App
 
-**Status:** Authentication module complete (10/10 workbook cases covered: 9 automated, 1 failing on [BUG-001](#defects-found)), plus 2 extra boundary tests. Registration module in progress: explored, 1 case N/A, 1 defect found ([BUG-002](#defects-found)).
+**Status:** Authentication complete (10/10 workbook cases covered: 9 automated, 1 failing on [BUG-001](#defects-found)). Registration nearly complete (5 automated, 1 N/A, 1 failing on [BUG-002](#defects-found), REG-008 in progress). 4 extra tests and 1 security observation.
 
 This folder contains my automated end-to-end tests for the **Cypress Real World App (RWA)**.
 The goal of this project is to convert manual QA test cases into reliable, maintainable Cypress tests, while learning Cypress and good test automation practices along the way.
@@ -18,7 +18,8 @@ The goal of this project is to convert manual QA test cases into reliable, maint
 cypress/
 └── tests/
     └── my-tests/
-        ├── auth.spec.ts    # Authentication tests (AUTH-xxx)
+        ├── auth.spec.ts           # Authentication tests (AUTH-xxx)
+        ├── registration.spec.ts   # Registration tests (REG-xxx)
         └── README.md       # This file
 ```
 
@@ -81,14 +82,23 @@ Before writing any code I explored `/signup` and compared it with the workbook. 
 
 | Test ID | Scenario                                   | Type                      | Status |
 |---------|--------------------------------------------|---------------------------|--------|
-| REG-001 | Register with valid user information       | Positive / Functional     | ⏳ Planned |
-| REG-002 | Register with empty first name             | Validation                | ⏳ Planned |
-| REG-003 | Register with empty last name              | Validation                | ⏳ Planned |
+| REG-001 | Register with valid user information       | Positive / Functional     | ✅ Automated |
+| REG-002 | Register with empty first name             | Validation                | ✅ Automated |
+| REG-003 | Register with empty last name              | Validation                | ✅ Automated |
 | REG-004 | Register with invalid email                | Validation                | ➖ N/A: the sign-up form has no email field |
-| REG-005 | Register with existing username            | Negative / Business rule  | ❌ Failed – [BUG-002](#defects-found) (found manually) |
-| REG-006 | Register with mismatched passwords         | Validation                | ⏳ Planned |
-| REG-007 | Register with weak password                | Security / Validation     | ⏳ Planned |
-| REG-008 | Register with valid information and confirm | Positive / Functional    | ⏳ Planned |
+| REG-005 | Register with existing username            | Negative / Business rule  | ❌ Failed – [BUG-002](#defects-found) (found manually; automation planned) |
+| REG-006 | Register with mismatched passwords         | Validation                | ✅ Automated |
+| REG-007 | Register with weak password                | Security / Validation     | ✅ Automated ([observation](#observations)) |
+| REG-008 | Register with valid information and confirm | Positive / Functional    | 🚧 In progress |
+
+**Extra registration tests**
+
+| Test ID        | Scenario | Status |
+|----------------|----------|--------|
+| REG-EXTRA-001  | All required fields show a validation message when left empty | ✅ Automated |
+| REG-EXTRA-002  | Password with exactly 4 characters is accepted (registers, then logs in as the new user) | ✅ Automated |
+
+**Password policy (documented for REG-007):** minimum 4 characters, no complexity rules. `abc` is rejected with "Password must contain at least 4 characters"; `abcd`, `1234` and `aaaa` are accepted. The mismatch message ("Password does not match") appears whichever field is typed first, and disappears once the passwords are corrected.
 
 ## Defects found
 
@@ -109,6 +119,8 @@ Before writing any code I explored `/signup` and compared it with the workbook. 
 **Expected result:** a required-field validation message is shown below the Password field, consistent with the Username field ("Username is required").
 
 **Actual result:** no validation message is shown below the Password field. The Sign In button is disabled with no explanation to the user.
+
+**Notes:** the Sign Up page already shows "Enter your password" for an empty password field, so the Sign In page is inconsistent with the rest of the app.
 
 **Automation:** reproduced by test AUTH-005, which is marked `it.skip` with a reference to BUG-001 until the defect is fixed. The test asserts the *expected* behavior, so it was not changed to pass.
 
@@ -136,6 +148,12 @@ Before writing any code I explored `/signup` and compared it with the workbook. 
 - Confirmed in the database: a second user record with username `dupe_test1` was created at step 5.
 - The original account is not affected: `dupe_test1` / `aaaa1234` still signs in and out normally.
 - Follow-up: check the data isolation tests (HOME-007, SEC-001) with these two users, e.g. which account receives a transfer to `dupe_test1`.
+
+## Observations
+
+Findings that are not bugs (the app does what is specified) but are worth raising with the product owner.
+
+- **Weak password policy (REG-007):** only 4+ characters are required, so passwords like `1234` or `aaaa` are accepted. For a payment app I recommend stronger rules (e.g. minimum 8 characters with mixed character types).
 
 ## Approach
 
@@ -182,6 +200,14 @@ Before writing any code I explored `/signup` and compared it with the workbook. 
 
 **Investigate a bug until it is precise.** For BUG-002 I repeated the scenario with fresh, controlled data (`dupe_test1`, two different passwords), checked whether the original account still worked, and verified in the database that a duplicate record was really created. Each finding changed the severity: from "confusing" to a data integrity problem (High).
 
+**Unique test data.** Tests that really create a user use a unique username per run (`` `testuser_${Date.now()}` ``). A fixed username would create duplicates on every run (see BUG-002). Tests where the form is never submitted can use a fixed value.
+
+**A redirect is not proof of success.** BUG-002 showed that the app redirects to `/signin` even when registration silently fails. So REG-001 and REG-EXTRA-002 log in as the new user afterwards and check the onboarding dialog and the username in the side navigation.
+
+**Bug or observation?** A bug is a deviation from a requirement. The weak password policy breaks no requirement in the workbook, so it is recorded as an observation with a recommendation, not as a defect.
+
+**One boundary per test.** REG-007 (3 characters blocked) and REG-EXTRA-002 (4 characters accepted) are separate tests. If one fails, the other still runs, and the report shows which side of the limit broke.
+
 **Security awareness.** AUTH-002 (wrong username) and AUTH-003 (wrong password) both expect the **same** generic message: *"Username or password is invalid"*. A different message for each case would let an attacker discover which accounts exist (*user enumeration*), so the identical message is itself a security check.
 
 ## What I learned
@@ -199,15 +225,17 @@ Before writing any code I explored `/signup` and compared it with the workbook. 
 - That a click alone proves nothing: after an action (e.g. logout), the test must check the result from both sides (sign-in form visible **and** logged-in elements gone)
 - Using the Cypress docs to find commands on my own (e.g. `cy.reload()`)
 - Session checks with `cy.reload()` and `cy.clearCookies()`, and attribute checks with `have.attr`
+- Using unique test data with `Date.now()`, and why a redirect alone doesn't prove a registration worked
+- The difference between a bug and an observation, and how to report each one
+- `.clear()` to retype a field, and `be.enabled` / `be.disabled` to check the submit button
 - Useful runner tools: `it.only` to focus on one test while working, `it.skip` to park a test with a reason
 
 ## Next steps
 
-- Registration: automate REG-001 with a unique username per run (e.g. `testuser_${Date.now()}`), then the validation cases REG-002, 003, 006 and 007
+- Finish REG-008: complete every onboarding step and check the result
 - Automate REG-005 to assert the expected behavior (it will fail until BUG-002 is fixed)
 - Review the `have.value` assertions in AUTH-002/003 so they target the `<input>` elements (`#username`, `#password`)
 - Re-enable AUTH-005 once BUG-001 is fixed
-- Reuse the team's existing custom commands from `cypress/support/commands.ts` instead of duplicating them: `cy.login(username, password)` for tests where login is only the setup step (e.g. AUTH-007 Logout), and `cy.getBySel(value)` for `data-test` selectors. I checked the existing code before writing my own. `cy.login()` already waits for the login API response (`cy.intercept` + `cy.wait`), but it does not assert that login succeeded, so my tests still do that themselves.
-- Use `beforeEach` for shared setup
-- Continue with Registration, Money Transfers and the other modules from the workbook
+- Remove repeated sign-up steps with a helper (e.g. `fillSignupForm(...)`), since REG-001, 002, 003, 006, 007 and REG-EXTRA-002 all fill the same form
+- Continue with Dashboard, Money Transfers and the other modules from the workbook
 - Use `cy.intercept()` and `cy.request()` for API-level checks

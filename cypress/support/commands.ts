@@ -404,3 +404,16 @@ Cypress.Commands.add("loginByGoogleApi", () => {
     }
   );
 });
+
+Cypress.Commands.add( "SignUpForm" , ( firstName, lastName , userName , passWord ) => {
+        
+        cy.get('#firstName').type(firstName)
+        cy.get('#lastName').type( lastName)
+        cy.get('#username').type(userName)
+        cy.get('#password').type(passWord)
+        cy.get('#confirmPassword').type(passWord)
+        cy.get('[data-test="signup-submit"]').click()
+        cy.url().should('include', '/signin')
+        cy.login(userName,passWord)
+
+});

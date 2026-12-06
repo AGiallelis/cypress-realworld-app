@@ -34,6 +34,9 @@ declare namespace Cypress {
   };
 
   interface Chainable {
+    SignUpForm( firstName: string, lastName: string , userName: any , password: any):Chainable<any>;
+
+
     /**
      *  Window object with additional properties used during test.
      */

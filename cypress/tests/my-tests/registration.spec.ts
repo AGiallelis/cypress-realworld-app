@@ -123,4 +123,35 @@ describe('Registration', () => {
         cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible').and('contain','Get Started with Real World App')   
         cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',username)
     })
+
+    it.only('REG-008: Register with valid information and confirm', () => {
+
+        const username = `testuser_${Date.now()}`
+        const password = 'test_!"£$'
+        const bankName = 'test_01'
+        
+        cy.get('#firstName').type('test_first_name')
+        cy.get('#lastName').type('test_last_name')
+        cy.get('#username').type(username)
+        cy.get('#password').type(password)
+        cy.get('#confirmPassword').type(password)
+        cy.get('[data-test="signup-submit"]').click()
+        cy.url().should('include', '/signin')
+        cy.login(username,password)
+        cy.get('[data-test="user-onboarding-dialog-content"]').should('be.visible')
+        cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible').and('contain','Get Started with Real World App')   
+        cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',username)
+        cy.get('[data-test="user-onboarding-next"]').click()
+        cy.get('#bankaccount-bankName-input').type(bankName)
+        cy.get('#bankaccount-routingNumber-input').type('111000038')
+        cy.get('#bankaccount-accountNumber-input').type('160110125011')
+        cy.get('[data-test="bankaccount-submit"]').click()
+        cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible').and('contain','Finished')
+        cy.get('[data-test="user-onboarding-next"]').click()
+        cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',username)
+        cy.get('[data-test="sidenav-bankaccounts"]').click()
+        cy.url().should('include','/bankaccounts')
+        cy.contains(bankName).should('be.visible').and('contain',bankName)
+
+    })
 })

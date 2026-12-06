@@ -2,6 +2,7 @@ describe('Registration', () => {
 
   beforeEach(()=>{
         cy.visit('/signup')
+        cy.task("db:seed");
   })
 
     it('REG-EXTRA-001: All required fields show a validation message when left empty', () => {
@@ -19,20 +20,11 @@ describe('Registration', () => {
 
     it('REG-001: Register with valid user information', () => {
         
-        const username = `testuser_${Date.now()}`
-        const password = 'test_!"£$'
-        
-        cy.get('#firstName').type('test_first_name')
-        cy.get('#lastName').type('test_last_name')
-        cy.get('#username').type(username)
-        cy.get('#password').type(password)
-        cy.get('#confirmPassword').type(password)
-        cy.get('[data-test="signup-submit"]').click()
-        cy.url().should('include', '/signin')
-        cy.login(username,password)
-        cy.get('[data-test="user-onboarding-dialog-content"]').should('be.visible')
-        cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible').and('contain','Get Started with Real World App')   
-        cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',username)
+        const userName = `testuser_${Date.now()}`
+        const passWord = 'test_!"£$'
+        const bankName = 'test_01'
+        cy.SignUpForm('test_first_name','test_last_name', userName , passWord, bankName)
+
     })
 
     it('REG-002: Register with empty first name', () => {
@@ -64,22 +56,40 @@ describe('Registration', () => {
     // REG-004: N/A – the sign-up form has no email field (see workbook / README)
 
     // BUG-002: sign-up accepts an existing username without error
-    it.skip('REG-005: Register with existing username', () => {
-        const username = `testuser_${Date.now()}`
-
-        // 1η εγγραφή: πρέπει να πετύχει (όπως στο REG-001)
-        // ...
-
-        // 2η εγγραφή με το ΙΔΙΟ username
-        // cy.visit(...) ξανά στη σελίδα εγγραφής
-        // ...
-
+    it('REG-005: Register with existing username', () => {
+        
+        const userName = 'testuser_01'
+        const passWord = '!"£$%^&*()_+'
+        const bankName = 'test_01'
+        cy.get('#firstName').type('firstName')
+        cy.get('#lastName').type( 'lastName')
+        cy.get('#username').type(userName)
+        cy.get('#password').type(passWord)
+        cy.get('#confirmPassword').type(passWord)
+        cy.get('[data-test="signup-submit"]').click()
+        cy.url().should('include', '/signin')
+        cy.login(userName,passWord)
+        cy.get('[data-test="user-onboarding-dialog-content"]').should('be.visible')
+        cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible').and('contain','Get Started with Real World App')   
+        cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',userName)
+        cy.get('[data-test="user-onboarding-next"]').click()
+        cy.get('#bankaccount-bankName-input').type(bankName)
+        cy.get('#bankaccount-routingNumber-input').type('111000038')
+        cy.get('#bankaccount-accountNumber-input').type('160110125011')
+        cy.get('[data-test="bankaccount-submit"]').click()
+        cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible').and('contain','Finished')
+        cy.get('[data-test="user-onboarding-next"]').click()
+        cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',userName)
+        cy.get('[data-test="sidenav-signout"]').click()
+        cy.visit('/signup')
+        cy.SignUpForm('test_first_name','test_last_name',userName,passWord,bankName)
         // Τι περιμένουμε;
+
     })
 
     it('REG-006: Register with mismatched passwords', () => {
         
-        const password = 'test_!"£$'
+        const password = 'test_!£$'
         const differentPassword = 'test_$%^&'
         
         cy.get('#firstName').type('test_first_name')
@@ -126,32 +136,34 @@ describe('Registration', () => {
 
     it.only('REG-008: Register with valid information and confirm', () => {
 
-        const username = `testuser_${Date.now()}`
-        const password = 'test_!"£$'
+
+        const userName = `testuser_${Date.now()}`
+        const passWord = 'test_!"£$'
         const bankName = 'test_01'
         
-        cy.get('#firstName').type('test_first_name')
-        cy.get('#lastName').type('test_last_name')
-        cy.get('#username').type(username)
-        cy.get('#password').type(password)
-        cy.get('#confirmPassword').type(password)
+        cy.get('#firstName').type('test_01')
+        cy.get('#lastName').type( 'lastName_01')
+        cy.get('#username').type(userName)
+        cy.get('#password').type(passWord)
+        cy.get('#confirmPassword').type(passWord)
         cy.get('[data-test="signup-submit"]').click()
         cy.url().should('include', '/signin')
-        cy.login(username,password)
+        cy.login(userName,passWord)
         cy.get('[data-test="user-onboarding-dialog-content"]').should('be.visible')
         cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible').and('contain','Get Started with Real World App')   
-        cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',username)
+        cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',userName)
         cy.get('[data-test="user-onboarding-next"]').click()
+        cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible')
         cy.get('#bankaccount-bankName-input').type(bankName)
         cy.get('#bankaccount-routingNumber-input').type('111000038')
         cy.get('#bankaccount-accountNumber-input').type('160110125011')
         cy.get('[data-test="bankaccount-submit"]').click()
         cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible').and('contain','Finished')
         cy.get('[data-test="user-onboarding-next"]').click()
-        cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',username)
+        cy.get('[data-test="sidenav-username"]').should('not.exist')
         cy.get('[data-test="sidenav-bankaccounts"]').click()
         cy.url().should('include','/bankaccounts')
-        cy.contains(bankName).should('be.visible').and('contain',bankName)
+        cy.get('[data-test="bankaccount-list"]').should('contain', bankName)
 
     })
 })

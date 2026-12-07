@@ -22,7 +22,6 @@ describe('Registration', () => {
         
         const username = `testuser_${Date.now()}`
         const password = 'test_!"£$'
-        const bankName = 'test_01'
         cy.signUpForm('test_first_name','test_last_name', username , password)
         cy.url().should('include', '/signin')
         cy.login(username,password)

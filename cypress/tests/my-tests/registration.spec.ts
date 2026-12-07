@@ -71,9 +71,11 @@ describe('Registration', () => {
 
         // 2η εγγραφή με το ΙΔΙΟ username
         cy.visit('/signup')
+        cy.intercept('POST', '**/users').as('signup') 
         cy.signUpForm('test_first_name', 'test_last_name', username, password,password)
 
         // Η εγγραφή πρέπει να μπλοκαριστεί: ο χρήστης μένει στη φόρμα εγγραφής
+        cy.wait('@signup').its('response.statusCode').should('not.eq', 201)
         cy.url().should('include', '/signup')
         cy.url().should('not.include', '/signin')
         // TODO: assert the error message once BUG-002 is fixed

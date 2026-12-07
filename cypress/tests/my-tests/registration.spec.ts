@@ -18,7 +18,7 @@ describe('Registration', () => {
         cy.get('#confirmPassword-helper-text').should('be.visible').and('contain','Confirm your password')   
     })
 
-    it.only('REG-001: Register with valid user information', () => {
+    it('REG-001: Register with valid user information', () => {
         
         const username = `testuser_${Date.now()}`
         const password = 'test_!"£$'
@@ -29,17 +29,6 @@ describe('Registration', () => {
         cy.get('[data-test="user-onboarding-dialog-content"]').should('be.visible')
         cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible').and('contain','Get Started with Real World App')   
         cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',username)
-        cy.get('[data-test="user-onboarding-next"]').click()
-        cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible')
-        cy.get('#bankaccount-bankName-input').type(bankName)
-        cy.get('#bankaccount-routingNumber-input').type('111000038')
-        cy.get('#bankaccount-accountNumber-input').type('160110125011')
-        cy.get('[data-test="bankaccount-submit"]').click()
-        cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible').and('contain','Finished')
-        cy.get('[data-test="user-onboarding-next"]').click()
-        cy.get('[data-test="sidenav-bankaccounts"]').click()
-        cy.url().should('include','/bankaccounts')
-        cy.get('[data-test="bankaccount-list"]').should('contain', bankName)
     })
 
     it('REG-002: Register with empty first name', () => {

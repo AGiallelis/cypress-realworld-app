@@ -34,7 +34,7 @@ declare namespace Cypress {
   };
 
   interface Chainable {
-    signUpForm( firstName: string, lastName: string , userName: any , password: any):Chainable<any>;
+    signUpForm( firstName: string, lastName: string , userName: string , password: string):Chainable<void>;
 
 
     /**

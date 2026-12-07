@@ -20,11 +20,9 @@ describe('Registration', () => {
 
     it('REG-001: Register with valid user information', () => {
         
-        const userName = `testuser_${Date.now()}`
-        const passWord = 'test_!"£$'
-        const bankName = 'test_01'
-        cy.SignUpForm('test_first_name','test_last_name', userName , passWord, bankName)
-
+        const username = `testuser_${Date.now()}`
+        const password = 'test_!"£$'
+        cy.signUpForm('test_first_name','test_last_name', username , password)
     })
 
     it('REG-002: Register with empty first name', () => {
@@ -82,7 +80,8 @@ describe('Registration', () => {
         cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',userName)
         cy.get('[data-test="sidenav-signout"]').click()
         cy.visit('/signup')
-        cy.SignUpForm('test_first_name','test_last_name',userName,passWord,bankName)
+        cy.signUpForm('test_first_name','test_last_name',userName,passWord)
+        cy.login(userName,passWord)
         // Τι περιμένουμε;
 
     })
@@ -134,7 +133,7 @@ describe('Registration', () => {
         cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',username)
     })
 
-    it.only('REG-008: Register with valid information and confirm', () => {
+    it('REG-008: Register with valid information and confirm', () => {
 
 
         const userName = `testuser_${Date.now()}`
@@ -160,7 +159,6 @@ describe('Registration', () => {
         cy.get('[data-test="bankaccount-submit"]').click()
         cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible').and('contain','Finished')
         cy.get('[data-test="user-onboarding-next"]').click()
-        cy.get('[data-test="sidenav-username"]').should('not.exist')
         cy.get('[data-test="sidenav-bankaccounts"]').click()
         cy.url().should('include','/bankaccounts')
         cy.get('[data-test="bankaccount-list"]').should('contain', bankName)

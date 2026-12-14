@@ -1,15 +1,21 @@
+import { User, NotificationType, Transaction, BankAccount } from "../../../src/models";
+
 describe('Dashboard', () => {
+    
+    const username = 'Heath93'
+    const password = 's3cret'
 
     beforeEach(()=>{
-        cy.login('Heath93','s3cret')
-    })
-
-    afterEach(() => {
-        cy.logOut()
+        cy.task("db:seed");
+        cy.login(username,password)
     })
 
   it('HOME-001: Open dashboard after login', () => {
-    // 1. είσαι στη σωστή σελίδα;
-    // 2. φαίνονται τα βασικά στοιχεία του dashboard;
+    cy.location("pathname").should("equal", "/")
+    cy.database("find", "users", { username }).then((user: User) => {
+      cy.get('[data-test="sidenav-user-full-name"]').should('be.visible').and('contain', user.firstName)
+      cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain', user.username)
+    })
+    cy.get('[data-test="sidenav-user-balance"]').should('be.visible')
   })
 })

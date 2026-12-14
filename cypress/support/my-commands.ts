@@ -1,3 +1,5 @@
+import { first } from "lodash";
+
 Cypress.Commands.add("signUpForm", (firstName: string, lastName: string, username: string, password: string, validatePassword: string) => {
 
         cy.get('#firstName').type(firstName)

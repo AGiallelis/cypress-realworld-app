@@ -162,5 +162,6 @@ declare namespace Cypress {
      * Logs out from the application
      */
     logOut():Chainable<any>;
+
   }
 }

@@ -157,5 +157,10 @@ declare namespace Cypress {
      * Logs in to AWS Cognito Federated via cy.origin()
      */
     loginByCognito(username: string, password: string): Chainable<any>;
+    
+    /**
+     * Logs out from the application
+     */
+    logOut():Chainable<any>;
   }
 }

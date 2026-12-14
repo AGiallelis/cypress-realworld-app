@@ -8,3 +8,7 @@ Cypress.Commands.add("signUpForm", (firstName: string, lastName: string, usernam
         cy.get('[data-test="signup-submit"]').click()
 
 });
+
+Cypress.Commands.add("logOut",()=>{
+        cy.get('[data-test="sidenav-signout"]').click()
+})

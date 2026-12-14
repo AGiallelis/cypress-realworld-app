@@ -404,26 +404,3 @@ Cypress.Commands.add("loginByGoogleApi", () => {
     }
   );
 });
-
-Cypress.Commands.add( "signUpForm" , ( firstName, lastName , username , password, bankName = false) => {
-        
-        cy.get('#firstName').type(firstName)
-        cy.get('#lastName').type( lastName)
-        cy.get('#username').type(username)
-        cy.get('#password').type(password)
-        cy.get('#confirmPassword').type(password)
-        cy.get('[data-test="signup-submit"]').click()
-        // cy.url().should('include', '/signin')
-        // cy.get('[data-test="user-onboarding-dialog-content"]').should('be.visible')
-        // cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible').and('contain','Get Started with Real World App')   
-        // cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',username)
-        // cy.get('[data-test="user-onboarding-next"]').click()
-        // cy.get('#bankaccount-bankName-input').type(bankName)
-        // cy.get('#bankaccount-routingNumber-input').type('111000038')
-        // cy.get('#bankaccount-accountNumber-input').type('160110125011')
-        // cy.get('[data-test="bankaccount-submit"]').click()
-        // cy.get('[data-test="user-onboarding-dialog-title"]').should('be.visible').and('contain','Finished')
-        // cy.get('[data-test="user-onboarding-next"]').click()
-        // cy.get('[data-test="sidenav-username"]').should('be.visible').and('contain',username)
-
-});

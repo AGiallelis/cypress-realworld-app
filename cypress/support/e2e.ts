@@ -3,6 +3,7 @@ import "@cypress/code-coverage/support";
 import "./commands";
 import "./my-commands"
 import { isMobile } from "./utils";
+import "allure-cypress";
 
 beforeEach(() => {
   // cy.intercept middleware to remove 'if-none-match' headers from all requests

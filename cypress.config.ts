@@ -7,6 +7,8 @@ import codeCoverageTask from "@cypress/code-coverage/task";
 import { defineConfig } from "cypress";
 import viteConfig from "./vite.cypress.config.ts";
 
+const { allureCypress } = require("allure-cypress/reporter");
+
 dotenv.config({ path: ".env.local" });
 dotenv.config();
 
@@ -74,6 +76,8 @@ export default defineConfig({
     experimentalRunAllSpecs: true,
     experimentalStudio: true,
     setupNodeEvents(on, config) {
+      allureCypress(on, config, { resultsDir: "allure-results" });
+
       const testDataApiEndpoint = `${config.expose.apiUrl}/testData`;
 
       const queryDatabase = ({ entity, query }, callback) => {

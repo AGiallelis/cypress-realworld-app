@@ -29,4 +29,9 @@ describe('Dashboard', () => {
       cy.get('[data-test="sidenav-user-balance"]').should('be.visible').and('contain', expected)
     })
   })
+
+  it('HOME-003: Verify recent transaction feed', () => {
+    cy.location("pathname").should("equal", "/")
+
+  })
 })

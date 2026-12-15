@@ -34,8 +34,13 @@ declare namespace Cypress {
   };
 
   interface Chainable {
-    signUpForm( firstName: string, lastName: string , userName: string , password: any, validatePassword: any):Chainable<any>;
-
+    signUpForm(
+      firstName: string,
+      lastName: string,
+      userName: string,
+      password: any,
+      validatePassword: any
+    ): Chainable<any>;
 
     /**
      *  Window object with additional properties used during test.
@@ -157,11 +162,10 @@ declare namespace Cypress {
      * Logs in to AWS Cognito Federated via cy.origin()
      */
     loginByCognito(username: string, password: string): Chainable<any>;
-    
+
     /**
      * Logs out from the application
      */
-    logOut():Chainable<any>;
-
+    logOut(): Chainable<any>;
   }
 }

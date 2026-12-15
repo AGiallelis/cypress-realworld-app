@@ -1,0 +1,92 @@
+# Runs Cypress, builds an Allure report with history (trends across runs)
+# and publishes it to GitHub Pages on every push to main.
+# On pull requests the report is uploaded as a downloadable artifact instead.
+
+name: Cypress E2E + Allure Report
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: # manual "Run workflow" button
+
+permissions:
+  contents: write # needed to push the report to the gh-pages branch
+
+# Avoid two runs pushing to gh-pages at the same time
+concurrency:
+  group: cypress-allure-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Installs dependencies (npm ci, with cache) and runs Cypress
+      - name: Run Cypress tests
+        uses: cypress-io/github-action@v6
+        with:
+          browser: chrome
+          # If your app must be started first, uncomment:
+          # start: npm start
+          # wait-on: "http://localhost:3000"
+
+      # Keep screenshots/videos of failed tests
+      - name: Upload Cypress screenshots and videos
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-artifacts
+          path: |
+            cypress/screenshots
+            cypress/videos
+          if-no-files-found: ignore
+
+      # ---------- Allure report (runs even if tests failed) ----------
+
+      # Previous reports live on the gh-pages branch; we need them for history.
+      # On the very first run the branch doesn't exist yet, so don't fail.
+      - name: Get Allure history
+        if: always()
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - name: Build Allure report
+        if: always()
+        uses: simple-elf/allure-report-action@v1.9
+        with:
+          allure_results: allure-results
+          allure_history: allure-history
+          gh_pages: gh-pages
+          keep_reports: 20 # how many past runs to keep
+
+      # PRs: attach the report as an artifact (don't publish)
+      - name: Upload Allure report (PR)
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-history
+
+      # main: publish to GitHub Pages
+      - name: Publish Allure report to GitHub Pages
+        if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-history

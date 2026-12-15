@@ -1,7 +1,7 @@
 // @ts-check
 import "@cypress/code-coverage/support";
 import "./commands";
-import "./my-commands"
+import "./my-commands";
 import { isMobile } from "./utils";
 import "allure-cypress";
 

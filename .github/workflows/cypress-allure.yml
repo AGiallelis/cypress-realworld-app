@@ -39,8 +39,8 @@ jobs:
         with:
           browser: chrome
           # If your app must be started first, uncomment:
-          # start: npm start
-          # wait-on: "http://localhost:3000"
+          start: npm start
+          wait-on: "http://localhost:3000"
 
       # Keep screenshots/videos of failed tests
       - name: Upload Cypress screenshots and videos

@@ -29,11 +29,11 @@ export default defineConfig({
     defaultPassword: process.env.SEED_DEFAULT_USER_PASSWORD,
   },
   expose: {
-    apiUrl: "http://localhost:3001",
+    apiUrl: "http://127.0.0.1:3001",
     mobileViewportWidthBreakpoint: 414,
     coverage: false,
     codeCoverage: {
-      url: "http://localhost:3001/__coverage__",
+      url: "http://127.0.0.1:3001/__coverage__",
       exclude: "cypress/**/*.*",
     },
     paginationPageSize: process.env.PAGINATION_PAGE_SIZE,
